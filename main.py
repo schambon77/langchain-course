@@ -5,6 +5,9 @@ from langchain_core.messages import HumanMessage
 from langchain_anthropic import ChatAnthropic
 from langchain_voyageai import VoyageAIEmbeddings
 from langchain_pinecone import PineconeVectorStore
+from operator import itemgetter
+from langchain_core.runnables import RunnablePassthrough
+from langchain_core.output_parsers import StrOutputParser
 
 load_dotenv()
 
@@ -35,19 +38,33 @@ def retrieval_chain_without_lcel(question: str):
     response = llm.invoke(messages)
     return response.content
 
+def retrieval_chain_with_lcel():
+    retrieval_chain = (
+        RunnablePassthrough.assign(context=itemgetter("question") | retriever | format_docs) |
+        prompt_template |
+        llm |
+        StrOutputParser()
+    )
+    return retrieval_chain
+
 if __name__ == '__main__':
     print("Retrieving...")
     question = "What is Pinecone in machine learning?"
     
-    print(f"=" * 60)
-    print("LLM invocation without retrieval:")
-    print(f"=" * 60)
-    result_raw = llm.invoke([HumanMessage(content=question)])
-    print("Answer: ", result_raw.content)
+    # print(f"=" * 60)
+    # print("LLM invocation without retrieval:")
+    # print(f"=" * 60)
+    # result_raw = llm.invoke([HumanMessage(content=question)])
+    # print("Answer: ", result_raw.content)
+
+    # print(f"=" * 60)
+    # print("Retrieval-based without LangChain's LCEL:")
+    # print(f"=" * 60)
+    # result_retrieval__without_lcel = retrieval_chain_without_lcel(question)
+    # print(f"Answer: {result_retrieval__without_lcel}")
 
     print(f"=" * 60)
-    print("Retrieval-based without LangChain's LCEL:")
+    print("Retrieval-based with LangChain's LCEL:")
     print(f"=" * 60)
-    result_retrieval__without_lcel = retrieval_chain_without_lcel(question)
-    print(f"Answer: {result_retrieval__without_lcel}")
-
+    result_retrieval_with_lcel = retrieval_chain_with_lcel().invoke({"question": question})
+    print(f"Answer: {result_retrieval_with_lcel}")

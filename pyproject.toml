@@ -14,7 +14,10 @@ dependencies = [
     "langchain-anthropic>=1.7.10",
     "langchain-community>=0.4.2",
     "langchain-pinecone>=0.2.13",
+    "langchain-unstructured>=1.0.1",
+    "langchain-voyageai>=0.4.1",
     "python-dotenv>=1.2.4",
+    "unstructured>=0.18.32",
 ]
 
 [project.scripts]

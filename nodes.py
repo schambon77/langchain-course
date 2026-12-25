@@ -3,19 +3,13 @@ from langgraph.graph import MessagesState
 from react import llm, tools
 from langgraph.prebuilt import ToolNode
 
-SYSTEM_MESSAGE = """You are a helpful AI assistant that answers questions using tools."""
+SYSTEM_MESSAGE = """You are a helpful assistant that can use tools to answer questions."""
 
 def run_agent_reasoning(state: MessagesState) -> MessagesState:
     """
-    Run the agent reasoning process using the provided state.
-    
-    Args:
-        state: The current state of messages and tools.
-        
-    Returns:
-        Updated MessagesState after processing the reasoning.
+    Run the agent reasoning node.
     """
-    response = llm.invoke({"role": "system", "content": SYSTEM_MESSAGE}, *state["messages"])
-    return {"messages": state["messages"]}
+    response = llm.invoke([{"role": "system", "content": SYSTEM_MESSAGE}, *state["messages"]])
+    return {"messages": [response]}
 
 tool_node = ToolNode(tools)

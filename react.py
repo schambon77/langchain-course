@@ -8,7 +8,10 @@ load_dotenv()
 
 @tool
 def triple(number: float) -> float:
-    """Return the triple of the input number."""
+    """    
+    param num: a number to triple
+    returns: the triple of the input number
+    """
     return float(number) * 3
 
 tools = [TavilySearch(max_results = 1), triple]
